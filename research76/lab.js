@@ -82,6 +82,7 @@ function followupUi(row){
   const input=el('textarea',null,'followup-input');input.rows=2;input.maxLength=500;input.placeholder='例如：这篇论文要解决什么问题？';
   const button=el('button','追问');button.type='button';
   const out=el('div',null,'followup-answer');
+  const historyBox=el('div',null,'followup-history');
   button.onclick=async()=>{
     const question=input.value.trim();
     if(!question){out.textContent='请先输入问题。';return}
@@ -97,13 +98,14 @@ function followupUi(row){
         if(state.result&&state.result.complete){
           out.replaceChildren(el('p',state.result.answer));
           for(const citation of state.result.citations||[]){out.append(el('p','· ['+citation.doc_id+'] '+(citation.title||'')+' — '+(citation.quote||''),'followup-cite'))}
+          historyBox.append(el('p','Q: '+question+' → A: '+String(state.result.answer||'').slice(0,70),'followup-turn'));
         }else{out.textContent='追问失败：'+((state.result&&state.result.error)||state.error||'未知原因')+'。原结果保留。'}
         break;
       }
     }catch(error){out.textContent='追问请求失败：'+error.message}
     finally{button.disabled=false}
   };
-  box.append(list,input,button,out);host.append(box);
+  box.append(list,historyBox,input,button,out);host.append(box);
 }
 function decisionReason(error){const match=/reason=([a-z_]+)/.exec(error||'');return match?match[1]:''}
 function renderDecisions(row){

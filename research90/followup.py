@@ -53,11 +53,29 @@ def select_messages(question: str, papers: list[dict]) -> list[dict]:
     return [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}]
 
 
-def answer_messages(question: str, picks: list[dict]) -> list[dict]:
+def normalise_history(history: list, limit: int = 3, chars: int = 300) -> list[dict]:
+    """Keep the last few turns, trimmed, so a small model still sees the reference."""
+    out = []
+    for turn in (history or [])[-limit:]:
+        question = str(turn.get('question') or '').strip()
+        answer = str(turn.get('answer') or '').strip()
+        if not question or not answer:
+            continue
+        out.append({'question': question[:200], 'answer': answer[:chars]})
+    return out
+
+
+def answer_messages(question: str, picks: list[dict], history: list[dict] | None = None) -> list[dict]:
     evidence = "\n".join(f"[{pick['doc_id']}] {pick.get('text') or pick.get('quote')}" for pick in picks)
     system = ('只根据下面选出的原文句子，用 2–3 句中文直接回答问题：先给结论，再给依据。'
               '不要复述问题，不要加入原文没有的信息。输出 JSON {"answer": string}。')
-    user = f"问题：{question}\n\n原文句子：\n{evidence}"
+    prior = normalise_history(history or [])
+    context = ''
+    if prior:
+        lines = [f"Q: {turn['question']}\nA: {turn['answer']}" for turn in prior]
+        context = ('如果当前问题用"它/刚才/上一篇"等指代，请结合前几轮问答理解：\n'
+                   + '\n'.join(lines) + '\n\n')
+    user = context + f"问题：{question}\n\n原文句子：\n{evidence}"
     return [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}]
 
 
@@ -106,6 +124,7 @@ def main() -> None:
     started = time.perf_counter()
     spec = json.loads(Path(args.input).read_text(encoding='utf8'))
     question, papers = spec['question'], spec['papers']
+    history = spec.get('history') or []
     result = {'question': question, 'complete': False, 'answer': None, 'citations': [],
               'error': None, 'seconds': None, 'mode': 'two-step', 'steps': {},
               'model': 'Qwen2.5-1.5B-Instruct'}
@@ -130,6 +149,7 @@ def main() -> None:
 
         user_picks = spec.get('picks') or None
         result['steps']['user_picked'] = bool(user_picks)
+        result['history_used'] = len(normalise_history(history))
         if user_picks:
             resolved, error = resolve(papers, user_picks)
             if error:
@@ -137,7 +157,7 @@ def main() -> None:
             else:
                 result['mode'] = 'answer-only'
                 result['steps']['picks'] = user_picks
-                raw_answer = generate(answer_messages(question, resolved), answer_schema(), 200)
+                raw_answer = generate(answer_messages(question, resolved, history), answer_schema(), 200)
                 result['steps']['answer_raw'] = raw_answer
                 answer, error = validate_answer(json.loads(raw_answer))
                 if error:
@@ -163,7 +183,7 @@ def main() -> None:
                 if error:
                     result['error'] = error
                 else:
-                    raw_answer = generate(answer_messages(question, resolved), answer_schema(), 200)
+                    raw_answer = generate(answer_messages(question, resolved, history), answer_schema(), 200)
                     result['steps']['answer_raw'] = raw_answer
                     answer, error = validate_answer(json.loads(raw_answer))
                     if error:

@@ -1,8 +1,8 @@
 """Stage92 (restored): two-step follow-up picks read quotes, then answers from them."""
 import unittest
 
-from research90.followup import (answer_messages, quote_catalog, resolve, select_messages,
-                                  select_schema, validate_answer, validate_picks)
+from research90.followup import (answer_messages, normalise_history, quote_catalog, resolve,
+                                  select_messages, select_schema, validate_answer, validate_picks)
 
 PAPERS = [
     {'doc_id': 'a', 'title': 'A', 'abstract': 'abstract a', 'version_key': 'arxiv:av1',
@@ -55,6 +55,31 @@ class PickTests(unittest.TestCase):
         self.assertFalse(validate_picks(PAPERS, [{'doc_id': 'zzz', 'quote_index': 0}]))
         self.assertFalse(validate_picks(PAPERS, [{'doc_id': 'b', 'quote_index': 9}]))
         self.assertFalse(validate_picks(PAPERS, []))
+
+
+class HistoryTests(unittest.TestCase):
+    def test_history_is_capped_and_trimmed(self):
+        turns = [{'question': f'q{i}', 'answer': 'x' * 400} for i in range(5)]
+        kept = normalise_history(turns)
+        self.assertEqual([t['question'] for t in kept], ['q2', 'q3', 'q4'])
+        self.assertTrue(all(len(t['answer']) == 300 for t in kept))
+
+    def test_empty_turns_are_dropped(self):
+        kept = normalise_history([{'question': '', 'answer': 'a'}, {'question': 'q', 'answer': ''}])
+        self.assertEqual(kept, [])
+
+    def test_answer_prompt_carries_previous_turns(self):
+        messages = answer_messages('它有什么局限？', [{'doc_id': 'a', 'text': 'evidence'}],
+                                   [{'question': '这篇讲什么？', 'answer': '讲了一个生成模型。'}])
+        content = messages[1]['content']
+        self.assertIn('前几轮问答', content)
+        self.assertIn('这篇讲什么？', content)
+        self.assertIn('讲了一个生成模型。', content)
+        self.assertIn('它有什么局限？', content)
+
+    def test_answer_prompt_without_history_is_unchanged(self):
+        messages = answer_messages('问题', [{'doc_id': 'a', 'text': 'evidence'}])
+        self.assertNotIn('前几轮问答', messages[1]['content'])
 
 
 class PromptTests(unittest.TestCase):

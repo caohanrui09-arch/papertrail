@@ -183,6 +183,8 @@ def main():
 
     # Stage90: follow-ups answer only from papers already read in a finished job.
     followups={}
+    conversations={}
+    appended_followups=set()
     class Pick(BaseModel):
         model_config=ConfigDict(extra='forbid')
         doc_id:str=Field(min_length=1,max_length=64)
@@ -220,7 +222,8 @@ def main():
             if any(j['process'].poll() is None for j in followups.values()):raise HTTPException(409,'A follow-up is already running')
             if len(followups)>=16:raise HTTPException(429,'Restart lab after 16 follow-ups')
             fid=str(uuid.uuid4());base=jobs[ident]['folder']/('followup-'+fid);base.mkdir(parents=True)
-            payload={'question':body.question,'papers':papers}
+            history=conversations.get(ident,[])[-3:]
+            payload={'question':body.question,'papers':papers,'history':history}
             if body.picks:payload['picks']=[pick.model_dump() for pick in body.picks]
             (base/'input.json').write_text(json.dumps(payload,ensure_ascii=False),encoding='utf8')
             log=(base/'worker.log').open('w',encoding='utf8')
@@ -229,14 +232,20 @@ def main():
                 if process.poll() is None:process.kill()
             timer=threading.Timer(300,expire_followup);timer.daemon=True;timer.start()
             log.close();followups[fid]={'process':process,'folder':base,'job':ident,'accepted_at':time.time(),'question':body.question}
-            return {'id':fid,'status':'running','papers':len(papers),'mode':'answer-only' if body.picks else 'model-select','picks':len(body.picks or [])}
+            return {'id':fid,'status':'running','papers':len(papers),'mode':'answer-only' if body.picks else 'model-select','picks':len(body.picks or []),'history_turns':len(conversations.get(ident,[]))}
     @app.get('/lab/followups/{fid}')
     def followup_status(fid:str):
         if fid not in followups:raise HTTPException(404,'Unknown follow-up')
         item=followups[fid];code=item['process'].poll();path=item['folder']/'result.json'
         try:value=json.loads(path.read_text(encoding='utf8')) if path.exists() else None
         except json.JSONDecodeError:value=None
-        return {'id':fid,'status':'running' if code is None else 'complete' if code==0 and value and value.get('complete') else 'failed',
+        if code==0 and value and value.get('complete') and fid not in appended_followups:
+            with lock:
+                if fid not in appended_followups:
+                    appended_followups.add(fid)
+                    conversations.setdefault(item['job'],[]).append({'question':item['question'],
+                        'answer':(value.get('answer') or '')[:600],'citations':[c.get('doc_id') for c in value.get('citations') or []]})
+        return {'id':fid,'status':'running' if code is None else 'complete' if code==0 and value and value.get('complete') else 'failed','history_turns':len(conversations.get(item['job'],[])),
                 'result':value,'job':item['job'],'question':item['question'],
                 'error':None if value else 'Follow-up worker did not finish'}
     class Algorithm(BaseModel):
