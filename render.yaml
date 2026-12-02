@@ -1,0 +1,15 @@
+# Render blueprint for the reading site only.
+# The Agent lab is not deployed: its 10k catalog comes from a non-redistributable source.
+services:
+  - type: web
+    name: papertrail-reading
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PAPERTRAIL_LOCAL_PREVIEW
+        value: "0"
+      - key: PAPERTRAIL_DATA_DIR
+        value: /data

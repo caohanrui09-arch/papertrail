@@ -1,0 +1,11 @@
+.git
+.github
+data
+reports
+runs
+.cache
+handoff
+docs
+web
+visitor-data
+*.zip

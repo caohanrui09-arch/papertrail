@@ -33,7 +33,7 @@
 
 CI 配置见 `.github/workflows/tests.yml`；徽章实时反映最近一次运行。本地全量需要研究环境（`.cache` 下的模型与数据），因此不放进公开 CI。
 
-## 截图
+## 项目构成
 
 一个 167 篇论文的阅读站（可搜索、收藏、读原摘要、内容推荐、备份），一个基于冻结万篇目录的真实 LLM Agent 实验台（状态约束 + 预算 + 逐步事件），以及一套带收据的离线实验（冷启动融合、生成式 SID、受控 Agent 评价）。
 
@@ -44,6 +44,14 @@ CI 配置见 `.github/workflows/tests.yml`；徽章实时反映最近一次运�
 | 首屏 | Agent 实验台 | 执行时间线 |
 |---|---|---|
 | ![首屏](docs/screenshots/home-first-view.png) | ![实验台](docs/screenshots/agent-lab.png) | ![时间线](docs/screenshots/agent-timeline.png) |
+
+## 在线部署（阅读站）
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/caohanrui09-arch/papertrail)
+
+- 只部署 167 篇 arXiv 公开目录的阅读站；**不含**万篇目录、模型权重或用户数据；
+- 免费层限制：15 分钟无访问会休眠、访客数据不持久；
+- 配置见 `Dockerfile`、`render.yaml`，说明见 [docs/DEPLOY_V99.md](docs/DEPLOY_V99.md)。
 
 ## 30 秒跑起来（阅读站）
 
