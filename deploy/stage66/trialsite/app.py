@@ -180,8 +180,14 @@ def main(factory=create_app):
     preview = os.environ.get('PAPERTRAIL_LOCAL_PREVIEW')=='1'
     if not preview and (sys.version_info[:2] != (3,12) or sys.version_info[:3] < (3,12,16)):
         raise RuntimeError('Production requires the security-patched Python 3.12.16+ runtime; local preview is isolated')
-    settings = Settings(os.environ.get('PAPERTRAIL_ORIGIN','http://127.0.0.1:8782') if preview else (os.environ.get('PAPERTRAIL_ORIGIN') or os.environ['RENDER_EXTERNAL_URL']),
-                        Path(os.environ.get('PAPERTRAIL_DATA_DIR','./visitor-data')),production=not preview)
+    if preview:
+        origin = os.environ.get('PAPERTRAIL_ORIGIN','http://127.0.0.1:8782')
+    else:
+        # Render injects the canonical https origin; a stale local value must not win.
+        origin = os.environ.get('RENDER_EXTERNAL_URL') or os.environ.get('PAPERTRAIL_ORIGIN')
+        if not origin:
+            raise RuntimeError('RENDER_EXTERNAL_URL (or PAPERTRAIL_ORIGIN) is required in production')
+    settings = Settings(origin, Path(os.environ.get('PAPERTRAIL_DATA_DIR','./visitor-data')),production=not preview)
     settings.validate()
     settings.data_dir.mkdir(parents=True,exist_ok=True)
     # Prevent two processes sharing a volume while using independent memory limiters.
