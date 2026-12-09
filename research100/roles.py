@@ -1,4 +1,4 @@
-"""Role prompts and JSON schemas for the retrieval / reading / analysis agents."""
+"""Role prompts and JSON schemas for the multi-agent prototypes."""
 import json
 
 
@@ -20,6 +20,18 @@ def analyst_schema(max_quote: int) -> dict:
             'properties': {'answer': {'type': 'string'},
                            'quote_index': {'enum': list(range(max_quote + 1))}},
             'required': ['answer', 'quote_index'], 'additionalProperties': False}
+
+
+def planner_schema() -> dict:
+    return {'type': 'object',
+            'properties': {'subquestions': {'type': 'array', 'items': {'type': 'string'}}},
+            'required': ['subquestions'], 'additionalProperties': False}
+
+
+def verifier_schema() -> dict:
+    return {'type': 'object',
+            'properties': {'supported': {'type': 'boolean'}, 'reason': {'type': 'string'}},
+            'required': ['supported', 'reason'], 'additionalProperties': False}
 
 
 def retriever_messages(task: dict) -> list[dict]:
@@ -47,18 +59,6 @@ def analyst_messages(task: dict, doc: dict, quotes: list[dict]) -> list[dict]:
     return [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}]
 
 
-def planner_schema() -> dict:
-    return {'type': 'object',
-            'properties': {'subquestions': {'type': 'array', 'items': {'type': 'string'}}},
-            'required': ['subquestions'], 'additionalProperties': False}
-
-
-def verifier_schema() -> dict:
-    return {'type': 'object',
-            'properties': {'supported': {'type': 'boolean'}, 'reason': {'type': 'string'}},
-            'required': ['supported', 'reason'], 'additionalProperties': False}
-
-
 def planner_messages(task: dict) -> list[dict]:
     system = ('你是规划子 Agent。把任务拆成 2–3 个可以用已读论文回答的子问题，每个子问题一句话。'
               '只输出 JSON {"subquestions": [string, ...]}。')
@@ -67,10 +67,19 @@ def planner_messages(task: dict) -> list[dict]:
 
 
 def verifier_messages(task: dict, answers: list[dict], quotes: list[dict]) -> list[dict]:
-    evidence = '\n'.join(f"({i}) {q.get('text', '')}" for i, q in enumerate(quotes))
-    lines = [f"子问题：{a['question']}\n回答：{a['answer']}\n引用句编号：{a['quote_index']}" for a in answers]
+    evidence = '\n'.join(f"({index}) {quote.get('text', '')}" for index, quote in enumerate(quotes))
+    lines = [f"子问题：{item['question']}\n回答：{item['answer']}\n引用句编号：{item['quote_index']}" for item in answers]
     system = ('你是校验子 Agent。判断每条回答是否被它引用的原文句子支撑。'
               '只有全部被支撑才算通过。输出 JSON {"supported": boolean, "reason": string}。')
     user = ('任务：' + str(task.get('instruction') or '') + '\n\n' + '\n\n'.join(lines) +
             '\n\n原文句子：\n' + evidence)
+    return [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}]
+
+
+def revision_messages(question: str, previous: str, failures: list[str], quotes: list[dict]) -> list[dict]:
+    evidence = '\n'.join(f"({index}) {quote.get('text', '')}" for index, quote in enumerate(quotes))
+    system = ('你上次的回答没有通过硬性检查：' + ', '.join(failures) + '。'
+              '现在只根据原文句子，用 2–3 句中文完整回答问题；不要只给编号，不要复读问题。'
+              '输出 JSON {"answer": string, "quote_index": integer}。')
+    user = f"子问题：{question}\n上一版回答：{previous}\n\n原文句子：\n{evidence}"
     return [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}]

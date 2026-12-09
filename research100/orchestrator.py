@@ -13,9 +13,10 @@ sys.path.insert(0, str(ROOT / '.cache/decoder-deps'))
 
 from gsearch.unified_agent import ToolClient
 from research100.blackboard import Blackboard
+from research100.checks import check_answer, warnings
 from research100.roles import (analyst_messages, analyst_schema, planner_messages, planner_schema,
                                reader_messages, reader_schema, retriever_messages, retriever_schema,
-                               verifier_messages, verifier_schema)
+                               revision_messages, verifier_messages, verifier_schema)
 
 MODEL_DIR = ROOT / '.cache/models/Qwen2.5-1.5B-Instruct'
 MAX_ATTEMPTS = 2
@@ -181,11 +182,33 @@ class MultiAgentLab:
                 answers.append({'question': subquestion, 'answer': decision['answer'].strip(),
                                 'quote_index': decision['quote_index']})
 
+        checks = []
+        for item in answers:
+            quote_text = board.quotes[item['quote_index']].get('text', '')
+            checks.append({'question': item['question'],
+                           'failures': check_answer(item['question'], item['answer'], quote_text),
+                           'warnings': warnings(item['question'], item['answer'], quote_text)})
+        for index, item in enumerate(answers):
+            if not checks[index]['failures']:
+                continue
+            messages = revision_messages(item['question'], item['answer'], checks[index]['failures'], board.quotes)
+            decision = self._role(board, f'revision[{index}]', messages,
+                                  analyst_schema(len(board.quotes) - 1),
+                                  lambda value: _check_answer(value, len(board.quotes)))
+            if decision:
+                answers[index] = {'question': item['question'], 'answer': decision['answer'].strip(),
+                                  'quote_index': decision['quote_index']}
+                quote_text = board.quotes[decision['quote_index']].get('text', '')
+                checks[index]['failures'] = check_answer(item['question'], answers[index]['answer'], quote_text)
+                checks[index]['revised'] = True
+
         verdict = None
         if answers and plan and len(answers) == len(plan['subquestions']):
             verdict = self._role(board, 'verifier', verifier_messages(task, answers, board.quotes),
                                  verifier_schema(), _check_verdict)
-        completed = bool(verdict and verdict['supported']) and bool(plan) and len(answers) == len(plan['subquestions'])
+        completed = (bool(verdict and verdict['supported']) and bool(plan)
+                     and len(answers) == len(plan['subquestions'])
+                     and all(not check['failures'] for check in checks))
         answer = None
         if completed:
             seen, citations = set(), []
@@ -202,7 +225,7 @@ class MultiAgentLab:
                 'answer': answer, 'error': None if completed else 'plan/verify did not complete',
                 'seconds': round(time.perf_counter() - started, 2), 'trace': {'trace': trace},
                 'metadata': {'blackboard': board.snapshot(), 'role_events': board.events,
-                             'plan': plan, 'answers': answers, 'verdict': verdict,
+                             'plan': plan, 'answers': answers, 'verdict': verdict, 'checks': checks,
                              'model_calls': self.calls - calls_before}}
 
 
