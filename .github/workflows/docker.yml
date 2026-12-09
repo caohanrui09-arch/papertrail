@@ -26,7 +26,7 @@ jobs:
             papertrail-reading:ci
           code=000
           for i in $(seq 1 45); do
-            code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:10000/api/health || true)
+            code=$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: papertrail.example.com' http://127.0.0.1:10000/api/health || true)
             if [ "$code" = "200" ]; then break; fi
             sleep 2
           done
