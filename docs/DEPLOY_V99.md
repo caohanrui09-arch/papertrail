@@ -66,3 +66,21 @@ GET /            -> 200
 ## 回滚
 
 删除 Render 服务即可；仓库里不需要保留任何秘密（没有 token、没有数据）。
+
+## 修复记录（2026-12-09）
+
+Render 首轮构建失败，用 GitHub Actions 在 Linux 上复现后逐个修掉：
+
+| 现象 | 根因 | 修法 |
+|---|---|---|
+| `Catalog hash mismatch` | 仓库存 LF，`config.json` 的哈希按 CRLF 字节算 | `.gitattributes` 对 `catalog/**` 用 `-text`，按原始字节入库 |
+| `Frozen SID diagnostic changed` | 同上，`sid-lab.json` 是 CRLF 字节 | `sid-lab.json` 加 `-text` |
+| `Aggregate download changed` | 同上，`experiment-artifacts/*` 是 CRLF | 目录加 `-text` |
+| `FileNotFoundError: resume-final.md` | 简历材料被 `.gitignore` 排除，但运行时会校验 | delivery 跳过缺失的个人材料，不再对外广告该下载 |
+| uvicorn 只绑 `127.0.0.1` | 入口链 `run_research73_workbench.py` 强制 `PAPERTRAIL_LOCAL_PREVIEW=1` | 改为 `setdefault`，显式设为 0 时生效 |
+| `Production requires 3.12.16+` | 基础镜像 `python:3.12-slim` 版本不够 | 改用 `python:3.12.16-slim` |
+| 健康检查 400 | 生产模式只信任 `origin` 的 hostname | CI 冒烟请求带 `Host` 头；Render 的真实域名天然匹配 |
+
+CI：`.github/workflows/docker.yml` 构建镜像 → 启动容器 → 带 Host 头请求 `/api/health`，**已通过（200）**。
+
+容器内 `HEALTHCHECK` 已移除：它用 `127.0.0.1` 访问，会被生产模式的 Host 校验拒绝；Render 用自己的健康检查路径。
