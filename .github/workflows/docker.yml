@@ -21,7 +21,7 @@ jobs:
         run: |
           docker run -d --name reading -p 10000:10000 \
             -e PAPERTRAIL_LOCAL_PREVIEW=0 \
-            -e PAPERTRAIL_ORIGIN=http://127.0.0.1:10000 \
+            -e PAPERTRAIL_ORIGIN=https://papertrail.example.com \
             -e PAPERTRAIL_DATA_DIR=/data \
             papertrail-reading:ci
           code=000
