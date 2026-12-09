@@ -33,10 +33,16 @@ def create_app(settings=None):
     for key,entry in evidence['downloads'].items():
         filename=entry['filename']
         if Path(filename).name!=filename:raise ValueError('Artifact name must be fixed basename')
-        data=(ROOT/'experiment-artifacts'/filename).read_bytes()
+        path=ROOT/'experiment-artifacts'/filename
+        if not path.exists():
+            # Personal resume material is excluded from the public image; skip it and
+            # stop advertising the download instead of failing the whole site.
+            continue
+        data=path.read_bytes()
         if hashlib.sha256(data).hexdigest()!=entry['sha256'] or receipt['downloads'][key]!=entry['sha256']:
             raise ValueError('Aggregate download changed')
         artifacts[key]=(data,entry['media_type'],filename)
+    evidence['downloads']={key:value for key,value in evidence['downloads'].items() if key in artifacts}
     app.state.experiment_evidence=evidence
     app.router.routes[:]=[r for r in app.router.routes if getattr(r,'name',None)!='sid-web' and getattr(r,'path',None)!='/api/health']
 
