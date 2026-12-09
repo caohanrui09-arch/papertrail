@@ -1,0 +1,35 @@
+name: docker
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t papertrail-reading:ci .
+
+      - name: Run container and check health
+        run: |
+          docker run -d --name reading -p 10000:10000 \
+            -e PAPERTRAIL_LOCAL_PREVIEW=0 \
+            -e PAPERTRAIL_ORIGIN=http://127.0.0.1:10000 \
+            -e PAPERTRAIL_DATA_DIR=/data \
+            papertrail-reading:ci
+          code=000
+          for i in $(seq 1 45); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:10000/api/health || true)
+            if [ "$code" = "200" ]; then break; fi
+            sleep 2
+          done
+          echo "health status: $code"
+          docker logs reading
+          if [ "$code" != "200" ]; then exit 1; fi
