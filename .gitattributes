@@ -2,3 +2,4 @@
 # bytes; disable end-of-line conversion so every checkout sees the same bytes.
 deploy/stage66/catalog/** -text
 deploy/stage66/sid-lab.json -text
+deploy/stage66/experiment-artifacts/** -text
