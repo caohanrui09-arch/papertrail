@@ -1,0 +1,3 @@
+# The reading-site catalog ships with content hashes computed over the original
+# bytes; disable end-of-line conversion so every checkout sees the same bytes.
+deploy/stage66/catalog/** -text
