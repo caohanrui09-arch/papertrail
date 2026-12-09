@@ -9,7 +9,7 @@
 
 论文检索 / 推荐与**可审计 Agent** 的本地实验项目。
 
-**[在线介绍页 ↗](https://caohanrui09-arch.github.io/papertrail/)** · [阶段总览](docs/FINAL_SUMMARY_V85.md)
+**[在线介绍页 ↗](https://caohanrui09-arch.github.io/papertrail/)** · **[阅读站 Demo ↗](https://papertrail-etv1.onrender.com/)** · [阶段总览](docs/FINAL_SUMMARY_V85.md)
 
 ## 结果速览
 
@@ -46,6 +46,8 @@ CI 配置见 `.github/workflows/tests.yml`；徽章实时反映最近一次运�
 | ![首屏](docs/screenshots/home-first-view.png) | ![实验台](docs/screenshots/agent-lab.png) | ![时间线](docs/screenshots/agent-timeline.png) |
 
 ## 在线部署（阅读站）
+
+**线上示例：<https://papertrail-etv1.onrender.com/>**（免费层，闲置会休眠，冷启动约 50 秒）
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/caohanrui09-arch/papertrail)
 
