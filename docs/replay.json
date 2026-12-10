@@ -1,0 +1,228 @@
+{
+  "generated_from": "local run artifacts, quotes and document ids removed",
+  "multi_agent_a": {
+    "title": "多 Agent A：检索 / 阅读 / 分析",
+    "rows": [
+      {
+        "task": "e73-search",
+        "completed": true,
+        "seconds": 254.89,
+        "calls": 3,
+        "query": "Efficient Geometry-aware 3D Generative Adversarial Networks",
+        "papers": [
+          "论文 1"
+        ],
+        "read": "论文 1",
+        "events": [
+          {
+            "role": "retriever",
+            "action": "attempt 1",
+            "ok": true,
+            "error": ""
+          },
+          {
+            "role": "reader",
+            "action": "attempt 1",
+            "ok": true,
+            "error": ""
+          },
+          {
+            "role": "analyst",
+            "action": "attempt 1",
+            "ok": true,
+            "error": ""
+          }
+        ],
+        "errors": [],
+        "answer": "In this work, we improve the computational efficiency and image quality of 3D GANs without overly relying on these approximations.",
+        "citations": 1
+      },
+      {
+        "task": "e73-search",
+        "completed": true,
+        "seconds": 185.41,
+        "calls": 3,
+        "query": "Efficient Geometry-aware 3D Generative Adversarial Networks",
+        "papers": [
+          "论文 1"
+        ],
+        "read": "论文 1",
+        "events": [
+          {
+            "role": "retriever",
+            "action": "attempt 1",
+            "ok": true,
+            "error": ""
+          },
+          {
+            "role": "reader",
+            "action": "attempt 1",
+            "ok": true,
+            "error": ""
+          },
+          {
+            "role": "analyst",
+            "action": "attempt 1",
+            "ok": true,
+            "error": ""
+          }
+        ],
+        "errors": [],
+        "answer": "In this work, we improve the computational efficiency and image quality of 3D GANs without overly relying on these approximations.",
+        "citations": 1
+      }
+    ]
+  },
+  "multi_agent_b": {
+    "title": "多 Agent B：规划 / 执行 / 校验（含硬检查与修订）",
+    "task": "e73-search",
+    "completed": true,
+    "seconds": 612.09,
+    "calls": 7,
+    "plan": [
+      "What are the key features of efficient geometry-aware 3D generative adversarial networks?",
+      "Can you provide an example of a paper that discusses these networks?"
+    ],
+    "answers": [
+      {
+        "question": "What are the key features of efficient geometry-aware 3D generative adversarial networks?",
+        "answer": "The key feature is to improve the computational efficiency and image quality of 3D GANs without overly relying on these approximations",
+        "quote": "论文 1"
+      },
+      {
+        "question": "Can you provide an example of a paper that discusses these networks?",
+        "answer": "We propose a method to generate high-quality multi-view-consistent images and 3D shapes using only collections of single-view 2D photographs…",
+        "quote": "论文 2"
+      }
+    ],
+    "checks": [
+      {
+        "question": "What are the key features of efficient geometry-aware 3D generative adversarial networks?",
+        "failures": [],
+        "initial_failures": [],
+        "warnings": [],
+        "revised": false
+      },
+      {
+        "question": "Can you provide an example of a paper that discusses these networks?",
+        "failures": [],
+        "initial_failures": [
+          "too_short",
+          "degenerate_index"
+        ],
+        "warnings": [],
+        "revised": true
+      }
+    ],
+    "verdict": {
+      "supported": true,
+      "reason": "The answer directly addresses the key features of efficient geometry-aware 3D generative adversarial networks as mentioned in the first question."
+    },
+    "answer": "The key feature is to improve the computational efficiency and image quality of 3D GANs without overly relying on these approximations We pr…"
+  },
+  "constrained": {
+    "title": "约束解码批次（4 任务 × 2 次）",
+    "rows": [
+      {
+        "task": "e73-search",
+        "completed": true,
+        "seconds": 99.39888279998559,
+        "calls": 3,
+        "steps": 3,
+        "rejected": 0,
+        "parse_errors": 0
+      },
+      {
+        "task": "e73-recommend",
+        "completed": true,
+        "seconds": 13.9243817999959,
+        "calls": 3,
+        "steps": 3,
+        "rejected": 0,
+        "parse_errors": 0
+      },
+      {
+        "task": "e73-mixed",
+        "completed": true,
+        "seconds": 25.343813599989517,
+        "calls": 5,
+        "steps": 5,
+        "rejected": 0,
+        "parse_errors": 0
+      },
+      {
+        "task": "e73-empty",
+        "completed": true,
+        "seconds": 5.958108499995433,
+        "calls": 2,
+        "steps": 2,
+        "rejected": 0,
+        "parse_errors": 0
+      },
+      {
+        "task": "e73-search",
+        "completed": true,
+        "seconds": 7.326627400005236,
+        "calls": 3,
+        "steps": 3,
+        "rejected": 0,
+        "parse_errors": 0
+      },
+      {
+        "task": "e73-recommend",
+        "completed": true,
+        "seconds": 4.973139599984279,
+        "calls": 3,
+        "steps": 3,
+        "rejected": 0,
+        "parse_errors": 0
+      },
+      {
+        "task": "e73-mixed",
+        "completed": true,
+        "seconds": 13.06507860001875,
+        "calls": 5,
+        "steps": 5,
+        "rejected": 0,
+        "parse_errors": 0
+      },
+      {
+        "task": "e73-empty",
+        "completed": true,
+        "seconds": 2.7055055999953765,
+        "calls": 2,
+        "steps": 2,
+        "rejected": 0,
+        "parse_errors": 0
+      }
+    ],
+    "completed": 8,
+    "runs": 8
+  },
+  "comparison": {
+    "title": "同一任务的三策略对比",
+    "rows": [
+      {
+        "policy": "fixed",
+        "completed": true,
+        "calls": 0,
+        "tokens": 0,
+        "seconds": 0.3
+      },
+      {
+        "policy": "guarded",
+        "completed": false,
+        "calls": 8,
+        "tokens": 14297,
+        "seconds": 111.6
+      },
+      {
+        "policy": "constrained",
+        "completed": true,
+        "calls": 3,
+        "tokens": 4319,
+        "seconds": 55.2
+      }
+    ]
+  }
+}

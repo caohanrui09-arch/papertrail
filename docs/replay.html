@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Papertrail · Agent 回放</title>
+<meta name="description" content="真实运行的 Agent 轨迹回放：多 Agent 角色、规划/校验、约束解码批次、三策略对比。引文已脱敏。">
+<link rel="stylesheet" href="landing.css">
+<link rel="stylesheet" href="replay.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="./">Papertrail</a>
+  <nav>
+    <a href="./">介绍页</a>
+    <a href="#screens">截图</a>
+    <a href="https://github.com/caohanrui09-arch/papertrail">GitHub ↗</a>
+  </nav>
+</header>
+<main class="replay">
+  <h1>Agent 回放</h1>
+  <p class="note">真实运行的轨迹，不是模拟数据。论文标识与原文引句已脱敏；结构与判定保持原样。</p>
+  <div class="tabs" role="tablist">
+    <button type="button" data-tab="a" aria-pressed="true">多 Agent A</button>
+    <button type="button" data-tab="b" aria-pressed="false">多 Agent B</button>
+    <button type="button" data-tab="batch" aria-pressed="false">约束解码批次</button>
+    <button type="button" data-tab="compare" aria-pressed="false">三策略对比</button>
+  </div>
+  <section id="panel" aria-live="polite"></section>
+</main>
+<footer class="site-footer">
+  <p>Papertrail · <a href="https://github.com/caohanrui09-arch/papertrail">GitHub</a> · MIT</p>
+</footer>
+<script src="replay.js"></script>
+</body>
+</html>

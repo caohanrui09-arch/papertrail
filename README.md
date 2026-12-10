@@ -9,7 +9,7 @@
 
 论文检索 / 推荐与**可审计 Agent** 的本地实验项目。
 
-**[在线介绍页 ↗](https://caohanrui09-arch.github.io/papertrail/)** · **[阅读站 Demo ↗](https://papertrail-etv1.onrender.com/)** · [阶段总览](docs/FINAL_SUMMARY_V85.md)
+**[在线介绍页 ↗](https://caohanrui09-arch.github.io/papertrail/)** · **[阅读站 Demo ↗](https://papertrail-etv1.onrender.com/)** · **[Agent 回放 ↗](https://caohanrui09-arch.github.io/papertrail/replay.html)** · [阶段总览](docs/FINAL_SUMMARY_V85.md)
 
 ## 结果速览
 

@@ -1,0 +1,40 @@
+.replay { max-width: 980px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 60px; }
+.replay h1 { margin: 36px 0 6px; font-size: clamp(26px, 4vw, 36px); }
+.note { color: #5b6474; font-size: 14px; margin: 0 0 18px; }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.tabs button {
+  padding: 8px 14px; border: 1px solid #dfe4ee; border-radius: 999px;
+  background: #fff; color: #1d2433; font: inherit; font-size: 13px; cursor: pointer;
+}
+.tabs button[aria-pressed="true"] { background: #2f5ea8; border-color: #2f5ea8; color: #fff; }
+
+.card { border: 1px solid #dfe4ee; border-radius: 12px; background: #fff; padding: 14px 16px; margin-bottom: 14px; }
+.card-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; justify-content: space-between; }
+.card-head strong { font-size: 14px; }
+.badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #eaf1fb; color: #2f5ea8; }
+.badge.ok { background: #e7f6ec; color: #2f7d4f; }
+.badge.bad { background: #fdecec; color: #a33; }
+.meta { color: #6f7782; font-size: 12px; }
+.kv { margin: 8px 0 0; font-size: 13px; color: #333; }
+.kv b { color: #1d2433; }
+
+.events { list-style: none; margin: 10px 0 0; padding: 0; border-left: 2px solid #dfe4ee; }
+.events li { margin: 0 0 6px 10px; font-size: 12px; color: #444; }
+.events .err { color: #a33; }
+.tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 5px; background: #f2f4f8; color: #4a5568; margin-right: 6px; }
+.tag.err { background: #fdecec; color: #a33; }
+.tag.ok { background: #e7f6ec; color: #2f7d4f; }
+
+.answer { margin-top: 10px; padding: 10px 12px; background: #f8fafd; border-radius: 8px; font-size: 13px; line-height: 1.7; }
+
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+th, td { border-bottom: 1px solid #e2e7f0; padding: 6px 8px; text-align: left; vertical-align: top; }
+th { color: #6f7782; font-weight: 600; background: #f7f9fc; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chip { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #fdecec; color: #a33; }
+.chip.ok { background: #e7f6ec; color: #2f7d4f; }
+
+.summary { font-size: 13px; color: #333; margin: 0 0 8px; }

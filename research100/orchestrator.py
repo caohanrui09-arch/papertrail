@@ -192,6 +192,7 @@ class MultiAgentLab:
             if not checks[index]['failures']:
                 continue
             messages = revision_messages(item['question'], item['answer'], checks[index]['failures'], board.quotes)
+            checks[index]['initial_failures'] = list(checks[index]['failures'])
             decision = self._role(board, f'revision[{index}]', messages,
                                   analyst_schema(len(board.quotes) - 1),
                                   lambda value: _check_answer(value, len(board.quotes)))
