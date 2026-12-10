@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import threading
 import time
 import uuid
@@ -10,6 +11,10 @@ from typing import Literal
 
 ROOT=Path(__file__).resolve().parents[1]
 PORT=8802
+WORKER_PYTHON=os.environ.get('PAPERTRAIL_WORKER_PYTHON') or (str(ROOT/'.cache/stage6-env/Scripts/python.exe') if os.name=='nt' else sys.executable)
+WORKER_FLAGS=['-E','-s','-u'] if os.name=='nt' else ['-u']
+BIND=os.environ.get('PAPERTRAIL_BIND','127.0.0.1')
+AGENT_TOKEN=os.environ.get('PAPERTRAIL_AGENT_TOKEN')
 
 class AuditModel:
     def __init__(self,model): self.base=model
@@ -51,6 +56,20 @@ def main():
     from pydantic import BaseModel,ConfigDict,Field
     from threadpoolctl import threadpool_limits
     model=AuditModel(load_model());app=create_app(model,'algorithm-agent-lab63')
+
+    from fastapi.responses import JSONResponse
+    @app.middleware('http')
+    async def agent_token_guard(request, call_next):
+        if not AGENT_TOKEN:
+            return await call_next(request)
+        supplied = (request.query_params.get('token') or request.headers.get('x-papertrail-token')
+                    or request.cookies.get('papertrail_lab'))
+        if supplied != AGENT_TOKEN:
+            return JSONResponse({'detail': 'token required'}, status_code=401)
+        response = await call_next(request)
+        if request.query_params.get('token'):
+            response.set_cookie('papertrail_lab', AGENT_TOKEN, httponly=True, samesite='lax', max_age=86400)
+        return response
     tasks=json.loads((ROOT/'data/stage19-unified/benchmark/evaluation-tasks.json').read_text())[:3]
     presets={t['id']:t for t in tasks}
     folder=ROOT/'data/stage77-lab';folder.mkdir(parents=True,exist_ok=True)
@@ -122,7 +141,7 @@ def main():
             ident=str(uuid.uuid4());base=base_folder/ident;base.mkdir(parents=True)
             (base/'input.json').write_text(json.dumps(spec),encoding='utf8')
             log=(base/'worker.log').open('w',encoding='utf8')
-            process=subprocess.Popen([str(ROOT/'.cache/stage6-env/Scripts/python.exe'),'-E','-s','-u','-m','research88.runner','--input',str(base/'input.json'),'--output',str(base/'result.json'),'--events',str(base/'events.jsonl')],cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
+            process=subprocess.Popen([WORKER_PYTHON,*WORKER_FLAGS,'-m','research88.runner','--input',str(base/'input.json'),'--output',str(base/'result.json'),'--events',str(base/'events.jsonl')],cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
             def expire_job():
                 if process.poll() is None:process.kill()
             timer=threading.Timer(900,expire_job);timer.daemon=True;timer.start()
@@ -227,7 +246,7 @@ def main():
             if body.picks:payload['picks']=[pick.model_dump() for pick in body.picks]
             (base/'input.json').write_text(json.dumps(payload,ensure_ascii=False),encoding='utf8')
             log=(base/'worker.log').open('w',encoding='utf8')
-            process=subprocess.Popen([str(ROOT/'.cache/stage6-env/Scripts/python.exe'),'-E','-s','-u','-m','research90.followup','--input',str(base/'input.json'),'--output',str(base/'result.json')],cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
+            process=subprocess.Popen([WORKER_PYTHON,*WORKER_FLAGS,'-m','research90.followup','--input',str(base/'input.json'),'--output',str(base/'result.json')],cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
             def expire_followup():
                 if process.poll() is None:process.kill()
             timer=threading.Timer(300,expire_followup);timer.daemon=True;timer.start()
@@ -301,6 +320,6 @@ def main():
     from research75.site import register_evaluation
     register_evaluation(app,ROOT)
     import uvicorn
-    with threadpool_limits(limits=1):uvicorn.run(app,host='127.0.0.1',port=PORT,access_log=False,ws='none')
+    with threadpool_limits(limits=1):uvicorn.run(app,host=BIND,port=PORT,access_log=False,ws='none')
 
 if __name__=='__main__':main()
