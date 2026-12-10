@@ -59,13 +59,15 @@ def multi_agent_b() -> dict:
     row = value['results'][0]
     anon = Anon()
     meta = row['metadata']
+    read_doc = (meta.get('blackboard') or {}).get('read_doc')
+    read_label = anon.doc(read_doc) if read_doc else '论文 1'
     return {
         'title': '多 Agent B：规划 / 执行 / 校验（含硬检查与修订）',
         'task': row['task_id'], 'completed': row['completed_protocol'],
         'seconds': row['seconds'], 'calls': meta['model_calls'],
         'plan': [clip(item, 120) for item in (meta.get('plan') or {}).get('subquestions') or []],
         'answers': [{'question': clip(item['question'], 120), 'answer': clip(item['answer'], 140),
-                     'quote': anon.doc(item['quote_index'])} for item in meta.get('answers') or []],
+                     'quote': f"{read_label} · 引句 {item['quote_index'] + 1}"} for item in meta.get('answers') or []],
         'checks': [{'question': clip(item['question'], 120), 'failures': item['failures'],
                     'initial_failures': item.get('initial_failures') or [],
                     'warnings': item.get('warnings') or [], 'revised': bool(item.get('revised'))}

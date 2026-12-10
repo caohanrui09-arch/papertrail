@@ -87,12 +87,12 @@
       {
         "question": "What are the key features of efficient geometry-aware 3D generative adversarial networks?",
         "answer": "The key feature is to improve the computational efficiency and image quality of 3D GANs without overly relying on these approximations",
-        "quote": "论文 1"
+        "quote": "论文 1 · 引句 2"
       },
       {
         "question": "Can you provide an example of a paper that discusses these networks?",
         "answer": "We propose a method to generate high-quality multi-view-consistent images and 3D shapes using only collections of single-view 2D photographs…",
-        "quote": "论文 2"
+        "quote": "论文 1 · 引句 3"
       }
     ],
     "checks": [
