@@ -23,18 +23,18 @@ modal setup
 ```powershell
 modal volume create papertrail-lab
 
-# 在 source/ 目录下执行；体积较大（模型约 3GB）
-modal volume put papertrail-lab .cache /cache
-modal volume put papertrail-lab data   /data
+# 在 source/ 目录下执行
+modal volume put papertrail-lab data /data
 modal volume put papertrail-lab reports /reports
+modal volume put papertrail-lab .cache/stage17/replica /replica
 ```
 
 说明：
 
-- 卷里最终是 `/cache`、`/data`、`/reports` 三个目录；
-- `agent_lab.py` 启动时把它们软链到 `/app/.cache`、`/app/data`、`/app/reports`；
-- `reports/stage15` 是启动时读取的聚合指标，必须上传；
-- 万篇目录与模型**只存私有卷**，不进入代码仓库、也不公开分发。
+- 模型权重**不在这里上传**：镜像构建时从 Hugging Face 下载 `Qwen/Qwen2.5-1.5B-Instruct` 到 `/app/.cache/models`；
+- 卷里只有三样不能公开的东西：万篇目录/任务数据（`data`）、本地报告（`reports`）、重定位副本（`replica`）；
+- `reports/stage13` 与 `reports/stage15` 是启动时读取的，必须上传；
+- 万篇目录与模型只存私有卷/私有镜像层，不进入代码仓库、也不公开分发。
 
 ### 3. 创建令牌
 

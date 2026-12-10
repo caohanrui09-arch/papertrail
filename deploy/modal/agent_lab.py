@@ -21,6 +21,13 @@ image = (
     )
     .add_local_dir('.', remote_path='/app',
                    ignore=['data', 'reports', '.cache', '.git', 'runs', 'web', 'node_modules'])
+    # The weights are public on Hugging Face; downloading them here keeps the private
+    # volume down to the non-redistributable catalog and task data.
+    .run_commands(
+        'python -c "from huggingface_hub import snapshot_download; '
+        "snapshot_download('Qwen/Qwen2.5-1.5B-Instruct', local_dir='/app/.cache/models/Qwen2.5-1.5B-Instruct')"
+        '"'
+    )
 )
 
 assets = modal.Volume.from_name(VOLUME_NAME, create_if_missing=True)
@@ -41,11 +48,17 @@ def serve() -> None:
     import subprocess
     import sys
 
-    for name in ('.cache', 'data', 'reports'):
+    for name in ('data', 'reports'):
         target = pathlib.Path('/assets') / name
         link = pathlib.Path('/app') / name
         if target.exists() and not link.exists():
             link.symlink_to(target)
+
+    replica_target = pathlib.Path('/assets/replica')
+    replica_link = pathlib.Path('/app/.cache/stage17/replica')
+    replica_link.parent.mkdir(parents=True, exist_ok=True)
+    if replica_target.exists() and not replica_link.exists():
+        replica_link.symlink_to(replica_target)
 
     env = dict(os.environ)
     env.update({
