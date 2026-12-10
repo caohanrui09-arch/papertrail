@@ -69,8 +69,9 @@ def planner_messages(task: dict) -> list[dict]:
 def verifier_messages(task: dict, answers: list[dict], quotes: list[dict]) -> list[dict]:
     evidence = '\n'.join(f"({index}) {quote.get('text', '')}" for index, quote in enumerate(quotes))
     lines = [f"子问题：{item['question']}\n回答：{item['answer']}\n引用句编号：{item['quote_index']}" for item in answers]
-    system = ('你是校验子 Agent。判断每条回答是否被它引用的原文句子支撑。'
-              '只有全部被支撑才算通过。输出 JSON {"supported": boolean, "reason": string}。')
+    system = ('你是校验子 Agent。逐条判断每个回答是否被它引用的原文句子支撑：'
+              '必须为每个回答单独写一句，并以编号（1、2…）开头。只有全部被支撑才算通过。'
+              '输出 JSON {"supported": boolean, "reason": string}。')
     user = ('任务：' + str(task.get('instruction') or '') + '\n\n' + '\n\n'.join(lines) +
             '\n\n原文句子：\n' + evidence)
     return [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}]
@@ -83,3 +84,10 @@ def revision_messages(question: str, previous: str, failures: list[str], quotes:
               '输出 JSON {"answer": string, "quote_index": integer}。')
     user = f"子问题：{question}\n上一版回答：{previous}\n\n原文句子：\n{evidence}"
     return [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}]
+
+
+def verifier_retry_messages(task: dict, answers: list[dict], quotes: list[dict], failures: list[str]) -> list[dict]:
+    messages = verifier_messages(task, answers, quotes)
+    messages[0]['content'] += (' 上次输出没有逐条覆盖这些问题：' + ', '.join(failures) +
+                               '。这次必须为每个回答单独写一句，并以编号（1、2…）开头。')
+    return messages

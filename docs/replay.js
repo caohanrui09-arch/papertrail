@@ -42,6 +42,7 @@ function renderB(data) {
       <p class="kv"><b>硬检查与修订：</b></p>
       <table><thead><tr><th>子问题</th><th>首答失败码</th><th>是否修订</th><th>最终失败码</th></tr></thead><tbody>${rows}</tbody></table>
       <p class="kv"><b>模型校验：</b>${data.verdict.supported ? '<span class="tag ok">supported</span>' : '<span class="tag err">rejected</span>'} <span class="meta">${esc(data.verdict.reason)}</span></p>
+      <p class="kv"><b>覆盖检查：</b>${data.verdict_checks && data.verdict_checks.length ? chips(data.verdict_checks) : '<span class="tag ok">每个回答都被点名</span>'}</p>
       <div class="answer">${esc(data.answer || '（无回答）')}</div>
     </article>`;
 }

@@ -13,10 +13,11 @@ sys.path.insert(0, str(ROOT / '.cache/decoder-deps'))
 
 from gsearch.unified_agent import ToolClient
 from research100.blackboard import Blackboard
-from research100.checks import check_answer, warnings
+from research100.checks import check_answer, check_verdict, warnings
 from research100.roles import (analyst_messages, analyst_schema, planner_messages, planner_schema,
                                reader_messages, reader_schema, retriever_messages, retriever_schema,
-                               revision_messages, verifier_messages, verifier_schema)
+                               revision_messages, verifier_messages, verifier_retry_messages,
+                               verifier_schema)
 
 MODEL_DIR = ROOT / '.cache/models/Qwen2.5-1.5B-Instruct'
 MAX_ATTEMPTS = 2
@@ -207,9 +208,18 @@ class MultiAgentLab:
         if answers and plan and len(answers) == len(plan['subquestions']):
             verdict = self._role(board, 'verifier', verifier_messages(task, answers, board.quotes),
                                  verifier_schema(), _check_verdict)
+        verdict_checks = check_verdict(answers, (verdict or {}).get('reason', '')) if verdict else ['no_verdict']
+        if verdict and verdict['supported'] and verdict_checks:
+            retry = self._role(board, 'verifier retry',
+                               verifier_retry_messages(task, answers, board.quotes, verdict_checks),
+                               verifier_schema(), _check_verdict)
+            if retry:
+                verdict = retry
+            verdict_checks = check_verdict(answers, (verdict or {}).get('reason', ''))
         completed = (bool(verdict and verdict['supported']) and bool(plan)
                      and len(answers) == len(plan['subquestions'])
-                     and all(not check['failures'] for check in checks))
+                     and all(not check['failures'] for check in checks)
+                     and not verdict_checks)
         answer = None
         if completed:
             seen, citations = set(), []
@@ -227,6 +237,7 @@ class MultiAgentLab:
                 'seconds': round(time.perf_counter() - started, 2), 'trace': {'trace': trace},
                 'metadata': {'blackboard': board.snapshot(), 'role_events': board.events,
                              'plan': plan, 'answers': answers, 'verdict': verdict, 'checks': checks,
+                             'verdict_checks': verdict_checks,
                              'model_calls': self.calls - calls_before}}
 
 

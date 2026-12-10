@@ -48,6 +48,24 @@ def check_answer(question: str, answer: str, quote: str) -> list[str]:
     return failures
 
 
+def check_verdict(answers: list[dict], reason: str) -> list[str]:
+    """The model's reason must name every answer; otherwise the verdict is not decidable."""
+    failures: list[str] = []
+    text = (reason or '').strip()
+    if len(text) < 15:
+        failures.append('reason_too_short')
+    lowered = text.lower()
+    for index, item in enumerate(answers):
+        marker = str(index + 1)
+        covered = re.search(rf'(?<!\d){marker}(?!\d)', text) is not None
+        if not covered:
+            tokens = _words(str(item.get('answer', ''))) | _words(str(item.get('question', '')))
+            covered = bool(tokens & _words(lowered))
+        if not covered:
+            failures.append(f'missing_cover[{index}]')
+    return failures
+
+
 def warnings(question: str, answer: str, quote: str) -> list[str]:
     """Soft signals kept in the trace but not used to reject."""
     flags = []

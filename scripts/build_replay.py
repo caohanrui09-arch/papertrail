@@ -55,7 +55,7 @@ def multi_agent_a() -> dict:
 
 
 def multi_agent_b() -> dict:
-    value = load('data/stage102/result.json')
+    value = load('data/stage103/result.json')
     row = value['results'][0]
     anon = Anon()
     meta = row['metadata']
@@ -74,6 +74,7 @@ def multi_agent_b() -> dict:
                    for item in meta.get('checks') or []],
         'verdict': {'supported': bool((meta.get('verdict') or {}).get('supported')),
                     'reason': clip((meta.get('verdict') or {}).get('reason'), 160)},
+        'verdict_checks': meta.get('verdict_checks') or [],
         'answer': clip((row.get('answer') or {}).get('answer'), 140),
     }
 
